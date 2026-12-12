@@ -5,8 +5,9 @@
 set -euo pipefail
 
 IMAGE="${1:?usage: deploy.sh <image-uri>}"
-CONF="/opt/app/deploy.conf"
-STATE_FILE="/opt/app/current_image"
+# Paths are overridable only so tests/test_deploy.sh can run without touching /opt/app.
+CONF="${DEPLOY_CONF:-/opt/app/deploy.conf}"
+STATE_FILE="${DEPLOY_STATE_FILE:-/opt/app/current_image}"
 CONTAINER="app"
 
 export HOME="${HOME:-/root}"

@@ -228,7 +228,7 @@ flowchart LR
 3. The same image is deployed to **staging** first, then **production** after approval. Nothing is rebuilt between environments.
 4. On the instance `deploy.sh` pulls the image, replaces the container, and polls `/health` for up to 60 s. If the smoke test fails it restarts the **previously deployed image** (recorded in `/opt/app/current_image`) and exits non-zero, which fails the pipeline job.
 5. **Manual rollback:** re-run the workflow for an older commit (`Re-run jobs`), or run `aws ssm send-command ... "/opt/app/deploy.sh <old-image-uri>"`. In Kubernetes: `kubectl rollout undo deployment/app`.
-`deploy.sh` is tested in isolation with stubbed docker/aws/curl for the success, failure-with-rollback and recovery paths.
+`deploy.sh` is tested in isolation with stubbed docker/aws/curl for the success, failure-with-rollback, no-previous-image and recovery paths (`tests/test_deploy.sh`, run with `make test-deploy`, also in CI).
 
 ## 12. Security considerations
 - **Secrets:** no static keys anywhere; GitHub OIDC with a role scoped to this repo's `main` branch and the two environments; EC2 uses an instance profile; Kubernetes Secrets are not committed.
