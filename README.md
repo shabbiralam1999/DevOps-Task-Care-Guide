@@ -106,7 +106,7 @@ Manifests: Deployment (2 replicas, `maxUnavailable: 0`, startup/readiness/livene
 `k8s/secret.example.yaml` is a ready-to-edit Secret template. It is deliberately not listed in `kustomization.yaml`, so `kubectl apply -k k8s/` never creates a placeholder secret; `scripts/k8s-demo.sh` creates a random one automatically.
 (In production use External Secrets Operator or the Secrets Store CSI driver backed by AWS Secrets Manager.)
 
-**Zero-downtime rolling update and rollback:** `./scripts/k8s-demo.sh` builds 1.0.0 and 1.1.0, sends 10 requests/second through the ingress, runs `kubectl set image` to 1.1.0, then `kubectl rollout undo`, waits until each version actually answers through the ingress (so the printed response proves the change took effect), and prints a histogram of HTTP status codes seen. The full command output is saved to `docs/evidence/k8s-rollout.txt` (commit it). The core commands are:
+**Zero-downtime rolling update and rollback:** `./scripts/k8s-demo.sh` builds 1.0.0 and 1.1.0, sends 10 requests/second through the ingress, runs `kubectl set image` to 1.1.0, then `kubectl rollout undo`, waits until each version actually answers through the ingress (so the printed response proves the change took effect), and prints a histogram of HTTP status codes seen. The full command output is saved to `docs/evidence/k8s-rollout.txt`. The core commands are:
 ```bash
 kubectl -n devops-task set image deployment/app app=devops-task:1.1.0
 kubectl -n devops-task rollout status deployment/app
@@ -183,7 +183,7 @@ Rules are unit-tested with `promtool test rules` against synthetic series (`moni
 3. **Read the evidence.** Scroll to *Errors and warnings*: the JSON log has `route`, `status`, `duration_ms`, and `exc_info` with the stack trace. *Recent requests with status >= 500* uses `| json` to filter on non-label fields.
 4. **Check the platform.** *Containers* dashboard: is memory near its limit (OOM/restarts) or CPU throttled? *Host* dashboard: disk full or CPU saturated?
 5. **Check what changed.** `version` is in every log line and in `app_info`, so a spike starting at a new version points at the release; roll back (Section 11).
-Screenshots: `docs/screenshots/Application_Screenshot.png`, `Host_Screenshot.png`, `cAdvisor_Screenshot.png` (capture them from your running stack).
+Screenshots: `docs/screenshots/Application_Screenshot.png`, `Host_Screenshot.png`, `cAdvisor_Screenshot.png`.
 
 ![Application dashboard](docs/screenshots/Application_Screenshot.png)
 ![Host dashboard](docs/screenshots/Host_Screenshot.png)
