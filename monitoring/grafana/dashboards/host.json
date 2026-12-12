@@ -191,7 +191,7 @@
       "id": 4,
       "type": "timeseries",
       "title": "Network throughput",
-      "description": "",
+      "description": "Node Exporter runs on the isolated Docker network, so this panel shows its own network namespace, not the host NIC. See README, Observability, Node Exporter. Use the Containers dashboard for per-container traffic.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
