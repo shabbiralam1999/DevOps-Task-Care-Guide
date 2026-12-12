@@ -166,7 +166,7 @@ Stack (all pinned): Prometheus 2.55.1, Grafana 11.4.0, Loki 3.3.2, Grafana Alloy
 | `HostDiskUsageHigh` | any real filesystem > 80% | 10m | Disks fill slowly, so 80% leaves hours/days of runway; 10m avoids flapping around temp files. Warning. |
 | `ContainerMemoryNearLimit` | working set > 90% of limit | 5m | OOM-kill risk. 90% leaves headroom to act; 5m avoids GC/startup spikes. Warning. |
 
-Rules are unit-tested with `promtool test rules` against synthetic series. Firing alerts show on the Application dashboard (`ALERTS` series). Alertmanager routing is listed under improvements.
+Rules are unit-tested with `promtool test rules` against synthetic series (`monitoring/prometheus/tests/alerts_test.yml`, run with `make test-alerts`, also in CI): each alert is checked to stay quiet before its `for` duration, fire after it, and ignore healthy series. Firing alerts show on the Application dashboard (`ALERTS` series). Alertmanager routing is listed under improvements.
 
 ### Privileges granted to the collectors (and why)
 - **Node Exporter:** `pid: host` (process/host stats) and `/` mounted read-only at `/host` with `--path.rootfs=/host` so it reports the host's filesystems. Because it stays on the isolated Docker network (not `network_mode: host`), its `node_network_*` metrics describe its own network namespace; use cAdvisor for per-container traffic. On Linux you can switch it to `network_mode: host` for true host NIC stats at the cost of publishing its port.

@@ -1,0 +1,126 @@
+# Unit tests for monitoring/prometheus/alerts.yml
+# Run:  make test-alerts   (or: promtool test rules monitoring/prometheus/tests/alerts_test.yml)
+rule_files:
+  - ../alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # --- AppInstanceDown: up == 0 for 1m -------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'up{job="app", instance="app:8080"}'
+        values: '1 1 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: AppInstanceDown
+        exp_alerts: [] # just went down: still pending (needs 1m)
+      - eval_time: 5m
+        alertname: AppInstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: app
+              instance: "app:8080"
+            exp_annotations:
+              summary: "App instance app:8080 is down"
+              description: "Prometheus could not scrape app:8080 for 1 minute."
+
+  # --- AppHighErrorRate: 20% errors for 5m fires, 1% errors does not ---------------------
+  - interval: 1m
+    input_series:
+      - series: 'app_http_requests_total{job="app", instance="app:8080"}'
+        values: '0+60x15'
+      - series: 'app_http_errors_total{job="app", instance="app:8080"}'
+        values: '0+12x15'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: AppHighErrorRate
+        exp_alerts: [] # above threshold but not for 5m yet
+      - eval_time: 12m
+        alertname: AppHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "More than 5% of requests are failing (5xx)"
+              description: "Error ratio over the last 5m is 20%."
+
+  - interval: 1m
+    input_series:
+      - series: 'app_http_requests_total{job="app", instance="app:8080"}'
+        values: '0+100x15'
+      - series: 'app_http_errors_total{job="app", instance="app:8080"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: AppHighErrorRate
+        exp_alerts: [] # 1% errors is below the 5% threshold
+
+  # --- AppHighLatencyP95: every request takes between 0.5s and 1s ------------------------
+  - interval: 1m
+    input_series:
+      - series: 'app_http_request_duration_seconds_bucket{job="app", le="0.5"}'
+        values: '0+0x20'
+      - series: 'app_http_request_duration_seconds_bucket{job="app", le="1"}'
+        values: '0+10x20'
+      - series: 'app_http_request_duration_seconds_bucket{job="app", le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: AppHighLatencyP95
+        exp_alerts: [] # needs 10m
+      - eval_time: 18m
+        alertname: AppHighLatencyP95
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "p95 latency above 500ms"
+              description: "p95 latency is 975ms."
+
+  # --- HostDiskUsageHigh: 90% full fires; tmpfs is ignored -------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_size_bytes{fstype="ext4", mountpoint="/", device="/dev/sda1"}'
+        values: '100x20'
+      - series: 'node_filesystem_avail_bytes{fstype="ext4", mountpoint="/", device="/dev/sda1"}'
+        values: '10x20'
+      - series: 'node_filesystem_size_bytes{fstype="tmpfs", mountpoint="/run", device="tmpfs"}'
+        values: '100x20'
+      - series: 'node_filesystem_avail_bytes{fstype="tmpfs", mountpoint="/run", device="tmpfs"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HostDiskUsageHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              fstype: ext4
+              mountpoint: /
+              device: /dev/sda1
+            exp_annotations:
+              summary: "Disk usage above 80% on /"
+              description: "/ is 90% full."
+
+  # --- ContainerMemoryNearLimit: 95% of a 100-byte limit fires; 50% does not --------------
+  - interval: 1m
+    input_series:
+      - series: 'container_memory_working_set_bytes{name="app"}'
+        values: '95x15'
+      - series: 'container_spec_memory_limit_bytes{name="app"}'
+        values: '100x15'
+      - series: 'container_memory_working_set_bytes{name="loki"}'
+        values: '50x15'
+      - series: 'container_spec_memory_limit_bytes{name="loki"}'
+        values: '100x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ContainerMemoryNearLimit
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              name: app
+            exp_annotations:
+              summary: "Container app is above 90% of its memory limit"
+              description: "app uses 95% of its limit (OOM-kill risk)."
