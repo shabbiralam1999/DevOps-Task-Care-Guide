@@ -21,7 +21,7 @@ variable "ecr_repository_name" {
 variable "github_repository" {
   description = "owner/repo allowed to assume the deploy role."
   type        = string
-  default     = "shabbiralam1999/DevOps-Care-Guide"
+  default     = "shabbiralam1999/DevOps-Task-Care-Guide"
 }
 
 variable "create_oidc_provider" {

@@ -20,7 +20,7 @@ LABEL org.opencontainers.image.title="devops-task" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
-      org.opencontainers.image.source="https://github.com/shabbiralam1999/DevOps-Care-Guide" \
+      org.opencontainers.image.source="https://github.com/shabbiralam1999/DevOps-Task-Care-Guide" \
       org.opencontainers.image.licenses="MIT"
 
 RUN addgroup -g 10001 -S app && adduser -S -u 10001 -G app -h /app -s /sbin/nologin app
