@@ -56,7 +56,7 @@ jobs:
           failure-threshold: warning
 
       - name: shellcheck
-        run: shellcheck system_health.sh scripts/*.sh
+        run: shellcheck system_health.sh scripts/*.sh tests/*.sh
 
   iac:
     name: Terraform and Kubernetes validation
@@ -82,6 +82,23 @@ jobs:
           set -euo pipefail
           curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
           kubectl kustomize k8s | ./kubeconform -strict -summary -kubernetes-version 1.31.0
+
+  alert-and-script-tests:
+    name: Alert rule and deploy script tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: promtool check and unit tests (alert rules)
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v2.55.1 check rules /etc/prometheus/alerts.yml
+          docker run --rm --entrypoint promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v2.55.1 test rules /etc/prometheus/tests/alerts_test.yml
+
+      - name: deploy.sh tests (stubbed docker, aws, curl)
+        run: bash tests/test_deploy.sh
 
   build-scan:
     name: Build image and Trivy scan
