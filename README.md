@@ -103,6 +103,7 @@ Manifests: Deployment (2 replicas, `maxUnavailable: 0`, startup/readiness/livene
 
 **Secrets:** the Deployment reads an optional `app-secret`. Nothing sensitive is committed; create it out-of-band:
 `kubectl -n devops-task create secret generic app-secret --from-literal=EXAMPLE_TOKEN="$(openssl rand -hex 16)"`.
+`k8s/secret.example.yaml` is a ready-to-edit Secret template. It is deliberately not listed in `kustomization.yaml`, so `kubectl apply -k k8s/` never creates a placeholder secret; `scripts/k8s-demo.sh` creates a random one automatically.
 (In production use External Secrets Operator or the Secrets Store CSI driver backed by AWS Secrets Manager.)
 
 **Zero-downtime rolling update and rollback:** `./scripts/k8s-demo.sh` builds 1.0.0 and 1.1.0, sends 10 requests/second through the ingress, runs `kubectl set image` to 1.1.0, then `kubectl rollout undo`, and prints a histogram of HTTP status codes seen. The full command output is saved to `docs/evidence/k8s-rollout.txt` (commit it). The core commands are:
