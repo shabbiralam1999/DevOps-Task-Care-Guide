@@ -1,0 +1,11 @@
+[Unit]
+Description=Run system_health.sh every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+AccuracySec=10s
+Unit=system-health.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+tests/plan.tftest.hcl... in progress
+  run "staging_plan"... pass
+  run "production_plan"... pass
+tests/plan.tftest.hcl... tearing down
+tests/plan.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.

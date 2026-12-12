@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: devops-task
+data:
+  PORT: "8080"
+  LOG_LEVEL: "INFO"
+  APP_ENV: "kind"
+  ENABLE_FAULT_ENDPOINT: "false"

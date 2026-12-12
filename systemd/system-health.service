@@ -1,0 +1,14 @@
+[Unit]
+Description=Run system_health.sh once (CPU, memory, disk, load)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/system_health.sh --log-file /var/log/system_health/health_log.txt
+# Exit code 1 = warning (not a unit failure); 2 = critical marks the unit as failed.
+SuccessExitStatus=1
+LogsDirectory=system_health
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/system_health
