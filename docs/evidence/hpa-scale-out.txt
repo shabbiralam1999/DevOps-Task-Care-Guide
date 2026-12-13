@@ -1,0 +1,45 @@
+### HPA before load (min 2, max 5 replicas, target 70% of the 50m CPU request)
+NAME   REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+app    Deployment/app   cpu: 5%/70%   2         5         2          31h
+
+### starting 3 load generators (busybox wget loops against the Service)
+pod/load-gen-1 created
+pod/load-gen-2 created
+pod/load-gen-3 created
+### HPA readings every 10 seconds
+t+10s current=2 desired=2 cpu=5%
+t+20s current=2 desired=2 cpu=4%
+t+30s current=2 desired=5 cpu=188%
+
+### HPA and pods after the scale-out
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+app    Deployment/app   cpu: 316%/70%   2         5         5          31h
+NAME                   READY   STATUS    RESTARTS      AGE
+app-77b984d5fb-gvw2k   1/1     Running   0             31s
+app-77b984d5fb-q52br   1/1     Running   0             31s
+app-77b984d5fb-w665n   1/1     Running   0             31s
+app-77b984d5fb-wccjf   1/1     Running   1 (29m ago)   25h
+app-77b984d5fb-xsstf   1/1     Running   1 (29m ago)   25h
+
+### kubectl top pods
+NAME                   CPU(cores)   MEMORY(bytes)   
+app-77b984d5fb-gvw2k   180m         32Mi            
+app-77b984d5fb-q52br   191m         32Mi            
+app-77b984d5fb-w665n   232m         32Mi            
+app-77b984d5fb-wccjf   161m         33Mi            
+app-77b984d5fb-xsstf   155m         34Mi            
+load-gen-1             159m         1Mi             
+load-gen-2             156m         1Mi             
+load-gen-3             193m         1Mi             
+
+### HPA events
+Events:
+  Type     Reason                        Age                From                       Message
+  ----     ------                        ----               ----                       -------
+  Warning  FailedGetResourceMetric       26h (x2 over 26h)  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+  Warning  FailedComputeMetricsReplicas  26h (x2 over 26h)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+  Warning  FailedGetResourceMetric       25h                horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  25h                horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             31s                horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+
+RESULT: peak replicas=5
