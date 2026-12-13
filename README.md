@@ -119,7 +119,31 @@ kubectl -n devops-task rollout undo deployment/app
 **Captured output** (full log: `docs/evidence/k8s-rollout.txt`):
 
 ```text
+### apply manifests
+namespace/devops-task configured
+configmap/app-config unchanged
+service/app unchanged
+deployment.apps/app unchanged
+poddisruptionbudget.policy/app configured
+horizontalpodautoscaler.autoscaling/app unchanged
+ingress.networking.k8s.io/app unchanged
+deployment "app" successfully rolled out
+NAME                       READY   STATUS    RESTARTS      AGE     IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/app-77b984d5fb-66jpl   1/1     Running   1 (50m ago)   5h57m   10.244.0.8   devops-task-control-plane   <none>           <none>
+pod/app-77b984d5fb-b5l76   1/1     Running   1 (50m ago)   5h56m   10.244.0.4   devops-task-control-plane   <none>           <none>
+
+NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE     SELECTOR
+service/app   ClusterIP   10.96.154.161   <none>        80/TCP    5h58m   app.kubernetes.io/name=app
+
+NAME                            CLASS   HOSTS   ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/app   nginx   *       localhost   80      5h58m
+
+NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/app   Deployment/app   cpu: 4%/70%   2         5         2          5h58m
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+### start constant traffic (10 req/s) during the update
 ### rolling update to 1.1.0
++ kubectl set image deployment/app app=devops-task:1.1.0
 deployment.apps/app image updated
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
@@ -127,14 +151,14 @@ Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have bee
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 deployment "app" successfully rolled out
-{"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
-
+{"message":"Hello from DevOps Task!","status":"running","version":"1.1.0"}
 deployment.apps/app 
 REVISION  CHANGE-CAUSE
-1         <none>
-2         <none>
+3         <none>
+4         <none>
 
 ### rollback
++ kubectl rollout undo deployment/app
 deployment.apps/app rolled back
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
@@ -142,10 +166,9 @@ Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have bee
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 deployment "app" successfully rolled out
-{"message":"Hello from DevOps Task!","status":"running","version":"1.1.0"}
-
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
 ### HTTP status codes observed during update + rollback (expect only 200)
-    690 200
+    727 200
 ```
 
 ## 8. Observability
