@@ -20,6 +20,7 @@ env:
 jobs:
   build-push:
     name: Build multi-arch image and push to ECR
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
     runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.meta.outputs.image }}
@@ -72,6 +73,7 @@ jobs:
 
   deploy-staging:
     name: Deploy to staging (EC2 via SSM)
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
     needs: build-push
     runs-on: ubuntu-latest
     environment: staging
@@ -91,6 +93,7 @@ jobs:
 
   deploy-production:
     name: Deploy to production (EC2 via SSM)
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
     needs: [build-push, deploy-staging]
     runs-on: ubuntu-latest
     environment: production   # add required reviewers in repo settings for a manual approval gate

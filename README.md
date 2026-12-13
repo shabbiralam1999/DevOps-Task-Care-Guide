@@ -72,6 +72,8 @@ What it creates per environment: EC2 (Amazon Linux 2023, IMDSv2, encrypted gp3) 
 **Validation without an AWS account.** `terraform apply` was not executed because no AWS account was available. The code was checked with `terraform fmt`, `terraform validate` (both stacks) and an offline `terraform test` that plans staging and production against a mocked AWS provider (`terraform/tests/plan.tftest.hcl`, result in `docs/evidence/terraform-offline-test.txt`: 2 passed). Run the bootstrap stack and a real `plan` in a sandbox account before first use.
 
 ## 6. CI/CD
+> **Note:** the deploy workflow (`main.yml`) runs only when the repository variable `AWS_ROLE_ARN` is set. In a fork or an account without AWS access its jobs are skipped instead of failing; the pull-request workflow (`pr.yml`) always runs.
+
 **Pull requests** (`pr.yml`): flake8 + pytest with coverage (fails < 80%, summary in the job page), hadolint, shellcheck, `terraform fmt/validate`, kubeconform, then build the image and run Trivy (fails on CRITICAL).
 
 **Push to main** (`main.yml`): assume the AWS role via OIDC, build `linux/amd64,linux/arm64` with GitHub Actions layer cache, tag `sha-<7 chars>` and `<VERSION>.<run number>` (for example `1.0.17`), push to ECR, deploy to **staging**, smoke-test `/health`, auto-rollback on failure, then deploy to **production** (put required reviewers on the `production` GitHub environment for a manual gate).
