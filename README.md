@@ -235,6 +235,35 @@ flowchart LR
   end
 ```
 
+<!-- evidence-index:start -->
+## Evidence index and reviewer guide
+
+What was actually run, and where the output is. Nothing below is claimed without a file or link.
+
+| Claim | Evidence | Status |
+|---|---|---|
+| Three Grafana dashboards with data | [Application](docs/screenshots/Application_Screenshot.png), [Host](docs/screenshots/Host_Screenshot.png), [cAdvisor](docs/screenshots/cAdvisor_Screenshot.png) | Captured from the running local stack |
+| Zero-downtime rolling update and rollback | [docs/evidence/k8s-rollout.txt](docs/evidence/k8s-rollout.txt) | Run on kind; versions (1.1.0 then 1.0.0) and HTTP status codes verified |
+| HPA scales out under load | [docs/evidence/hpa-scale-out.txt](docs/evidence/hpa-scale-out.txt) | Run on kind with a load generator; scale-out events included |
+| Terraform plans for staging and production | [docs/evidence/terraform-offline-test.txt](docs/evidence/terraform-offline-test.txt), [terraform/tests/plan.tftest.hcl](terraform/tests/plan.tftest.hcl) | Offline plan against a mocked AWS provider |
+| Terraform apply on AWS | none | Not run: no AWS account was available |
+| CI on every pull request | [GitHub Actions runs](https://github.com/shabbiralam1999/DevOps-Task-Care-Guide/actions) | Lint, tests, hadolint, shellcheck, Trivy, IaC validation, alert-rule and deploy.sh tests |
+| Automated tests | [tests/test_app.py](tests/test_app.py), [monitoring/prometheus/tests/alerts_test.yml](monitoring/prometheus/tests/alerts_test.yml), [tests/test_deploy.sh](tests/test_deploy.sh) | pytest, promtool, stubbed deploy.sh |
+
+Where to look for common questions:
+
+| Question | Answer |
+|---|---|
+| Why Alpine rather than distroless? | Section 10 (Design decisions) |
+| How is the rollout and rollback proven? | Section 7 and [docs/evidence/k8s-rollout.txt](docs/evidence/k8s-rollout.txt) |
+| Where is the IAM policy? | [terraform/iam.tf](terraform/iam.tf) |
+| Where is the EC2 bootstrap? | [terraform/templates/user_data.sh.tpl](terraform/templates/user_data.sh.tpl), [scripts/deploy.sh](scripts/deploy.sh) |
+| Where does the build fail on CRITICAL vulnerabilities? | `build-scan` job in [.github/workflows/pr.yml](.github/workflows/pr.yml) (Trivy, `severity: CRITICAL`, `exit-code: 1`) |
+| Why these Loki labels? | Section 8 and [monitoring/alloy/config.alloy](monitoring/alloy/config.alloy) |
+| How is each alert threshold justified? | Section 8, Alert rules |
+| How does the HPA behave? | [k8s/hpa.yaml](k8s/hpa.yaml) and [docs/evidence/hpa-scale-out.txt](docs/evidence/hpa-scale-out.txt) |
+<!-- evidence-index:end -->
+
 ## 10. Design decisions
 - **Alpine vs distroless.** Chose `python:3.12-alpine` multi-stage: small, has a shell and `python` for the HEALTHCHECK, easy to debug, and the dependencies are pure Python (no musl wheel problems). Distroless (`gcr.io/distroless/python3`) removes shell and package manager and shrinks attack surface further but pins you to Debian's Python and makes healthchecks/debugging harder. For a stricter posture I would move to distroless or Chainguard.
 - **Gunicorn, 1 worker + threads.** Graceful `SIGTERM` out of the box, and a single process keeps Prometheus counters correct without multiprocess mode.
