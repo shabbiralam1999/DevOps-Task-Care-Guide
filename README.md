@@ -265,7 +265,7 @@ Where to look for common questions:
 <!-- evidence-index:end -->
 
 ## 10. Design decisions
-- **Alpine vs distroless.** Chose `python:3.12-alpine` multi-stage: small, has a shell and `python` for the HEALTHCHECK, easy to debug, and the dependencies are pure Python (no musl wheel problems). Distroless (`gcr.io/distroless/python3`) removes shell and package manager and shrinks attack surface further but pins you to Debian's Python and makes healthchecks/debugging harder. For a stricter posture I would move to distroless or Chainguard.
+- **Alpine vs distroless.** Chose `python:3.12-alpine` multi-stage: small, has a shell and `python` for the HEALTHCHECK, easy to debug, and the dependencies are pure Python (no musl wheel problems). Distroless (`gcr.io/distroless/python3`) removes shell and package manager and shrinks attack surface further but pins you to Debian's Python and makes healthchecks/debugging harder. For a stricter posture I would move to distroless or Chainguard. Size: section 2 records the measured size of the Alpine image (`make size`). I did not build a distroless variant, so I have no measured comparison. In both cases the Python interpreter and installed packages make up most of the size, so I put the effort into hardening (non-root user, read-only root filesystem, dropped capabilities, pinned base digest) rather than the last few megabytes.
 - **Gunicorn, 1 worker + threads.** Graceful `SIGTERM` out of the box, and a single process keeps Prometheus counters correct without multiprocess mode.
 - **EC2 vs ECS vs EKS.** EC2 + Docker is the cheapest and simplest target for one small service, and the task asks for EC2. ECS Fargate would remove host management at modest cost; EKS is overkill for a single service. Kubernetes is demonstrated locally on kind.
 - **SSM Run Command instead of SSH.** No inbound port 22, no keys to manage, IAM-authenticated, audited in CloudTrail.
@@ -305,7 +305,7 @@ Approximate, `us-east-1`, on-demand list prices, one environment. Verify with th
 Alertmanager with Slack/Discord routing; ALB + ACM TLS and auto-scaling group or ECS Fargate; kube-prometheus-stack and a Helm chart with staging/production values; OpenTelemetry tracing with Tempo; Cosign signing and SBOM generation in the pipeline; digest-pinned base images with Renovate; a Docker socket proxy for Alloy; Ansible hardening for the host; Terratest/Checkov in CI; blue/green deploys; per-environment AWS accounts.
 
 ## 15. Use of AI tools
-I used an AI assistant (Claude) to speed up scaffolding and to review configs. I reviewed, ran and tested the result myself (unit tests, `shellcheck`, `promtool` rule tests, `kubeconform`, config validation) and I can explain every part of this submission.
+I used an AI assistant (Claude) to speed up scaffolding and to review configs. I reviewed, ran and tested the result myself (unit tests, `shellcheck`, `promtool` rule tests, `kubeconform`, config validation) and I can explain every part of this submission. A later review pass (tests for `deploy.sh` and the alert rules, re-capturing the rollout evidence, the HPA scale-out run and README cleanup) was also done with AI assistance; the scripts were run locally and their output is committed in `docs/evidence/`.
 
 ---
 ### Testing and validation performed
