@@ -86,7 +86,7 @@ What it creates per environment: EC2 (Amazon Linux 2023, IMDSv2, encrypted gp3) 
 | `AWS_ROLE_ARN` | `github_actions_role_arn` output of the bootstrap stack |
 | `ECR_REPOSITORY` | `ecr_repository` output (default `devops-task`) |
 
-Also create the `staging` and `production` environments. Evidence of a successful run: `docs/evidence/` (workflow logs/screenshots).
+Also create the `staging` and `production` environments. **Evidence without an AWS account.** No AWS account was available, so the ECR/OIDC/EC2 jobs in `main.yml` are skipped unless the `AWS_ROLE_ARN` Actions variable is set. To still demonstrate the build/tag/push/smoke-test flow, `build-ghcr.yml` runs on every push to `main`: multi-arch (amd64 + arm64) build with layer cache, `sha-<7 chars>` and `<VERSION>.<run number>` tags, push to GHCR with the built-in `GITHUB_TOKEN`, and a `/health` smoke test on the pushed image. See the Actions tab for runs. The EC2 deploy and automatic rollback logic lives in `scripts/deploy.sh` (tested with stubs, see Section 11) and the Terraform code was validated offline (Section 5).
 
 ## 7. Kubernetes (kind)
 ```bash
