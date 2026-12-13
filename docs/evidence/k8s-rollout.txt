@@ -2,7 +2,7 @@
 #0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
-#1 transferring dockerfile: 1.76kB 0.0s done
+#1 transferring dockerfile: 1.76kB done
 #1 DONE 0.0s
 
 #2 resolve image config for docker-image://docker.io/docker/dockerfile:1.7
@@ -12,7 +12,7 @@
 #3 DONE 0.0s
 
 #2 resolve image config for docker-image://docker.io/docker/dockerfile:1.7
-#2 DONE 2.0s
+#2 DONE 2.1s
 
 #4 docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 #4 CACHED
@@ -24,74 +24,39 @@
 #6 DONE 0.0s
 
 #5 [internal] load metadata for docker.io/library/python:3.12.11-alpine3.22
-#5 DONE 1.7s
+#5 DONE 2.6s
 
 #7 [internal] load .dockerignore
-#7 transferring context: 282B done
+#7 transferring context: 282B 0.0s done
 #7 DONE 0.0s
 
 #8 [builder 1/5] FROM docker.io/library/python:3.12.11-alpine3.22@sha256:efcdfa6a6b2fd2afb9c7dfa9a5b288a6f68338b5cfdebe6b637d986067d85757
 #8 DONE 0.0s
 
 #9 [internal] load build context
-#9 transferring context: 9.19kB done
+#9 transferring context: 13.96kB done
 #9 DONE 0.0s
 
-#10 [builder 2/5] WORKDIR /build
+#10 [builder 5/5] RUN pip install --no-cache-dir -r requirements.txt
 #10 CACHED
 
-#11 [builder 3/5] RUN python -m venv /opt/venv
+#11 [stage-1 2/6] RUN addgroup -g 10001 -S app && adduser -S -u 10001 -G app -h /app -s /sbin/nologin app
 #11 CACHED
 
-#12 [builder 4/5] COPY requirements.txt .
-#12 DONE 0.0s
+#12 [builder 2/5] WORKDIR /build
+#12 CACHED
 
-#13 [builder 5/5] RUN pip install --no-cache-dir -r requirements.txt
-#13 1.693 Collecting Flask==3.1.0 (from -r requirements.txt (line 1))
-#13 1.930   Downloading flask-3.1.0-py3-none-any.whl.metadata (2.7 kB)
-#13 2.122 Collecting gunicorn==23.0.0 (from -r requirements.txt (line 2))
-#13 2.141   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
-#13 2.298 Collecting prometheus-client==0.21.1 (from -r requirements.txt (line 3))
-#13 2.323   Downloading prometheus_client-0.21.1-py3-none-any.whl.metadata (1.8 kB)
-#13 2.522 Collecting Werkzeug>=3.1 (from Flask==3.1.0->-r requirements.txt (line 1))
-#13 2.548   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
-#13 2.644 Collecting Jinja2>=3.1.2 (from Flask==3.1.0->-r requirements.txt (line 1))
-#13 2.665   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-#13 2.723 Collecting itsdangerous>=2.2 (from Flask==3.1.0->-r requirements.txt (line 1))
-#13 2.742   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
-#13 2.846 Collecting click>=8.1.3 (from Flask==3.1.0->-r requirements.txt (line 1))
-#13 2.864   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
-#13 2.926 Collecting blinker>=1.9 (from Flask==3.1.0->-r requirements.txt (line 1))
-#13 2.992   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
-#13 3.184 Collecting packaging (from gunicorn==23.0.0->-r requirements.txt (line 2))
-#13 3.206   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
-#13 3.651 Collecting MarkupSafe>=2.0 (from Jinja2>=3.1.2->Flask==3.1.0->-r requirements.txt (line 1))
-#13 3.684   Downloading markupsafe-3.0.4-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (2.7 kB)
-#13 3.745 Downloading flask-3.1.0-py3-none-any.whl (102 kB)
-#13 3.819 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
-#13 3.931 Downloading prometheus_client-0.21.1-py3-none-any.whl (54 kB)
-#13 4.034 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
-#13 4.060 Downloading click-8.5.1-py3-none-any.whl (126 kB)
-#13 4.196 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
-#13 4.242 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
-#13 4.644 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
-#13 5.336 Downloading packaging-26.4-py3-none-any.whl (140 kB)
-#13 5.609 Downloading markupsafe-3.0.4-cp312-cp312-musllinux_1_2_x86_64.whl (23 kB)
-#13 5.837 Installing collected packages: prometheus-client, packaging, MarkupSafe, itsdangerous, click, blinker, Werkzeug, Jinja2, gunicorn, Flask
-#13 7.142 Successfully installed Flask-3.1.0 Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.1 gunicorn-23.0.0 itsdangerous-2.2.0 packaging-26.4 prometheus-client-0.21.1
-#13 7.422 
-#13 7.422 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
-#13 7.422 [notice] To update, run: pip install --upgrade pip
-#13 DONE 7.6s
+#13 [builder 3/5] RUN python -m venv /opt/venv
+#13 CACHED
 
-#14 [stage-1 2/6] RUN addgroup -g 10001 -S app && adduser -S -u 10001 -G app -h /app -s /sbin/nologin app
+#14 [builder 4/5] COPY requirements.txt .
 #14 CACHED
 
 #15 [stage-1 3/6] COPY --from=builder /opt/venv /opt/venv
-#15 DONE 0.2s
+#15 CACHED
 
 #16 [stage-1 4/6] WORKDIR /app
-#16 DONE 0.0s
+#16 CACHED
 
 #17 [stage-1 5/6] COPY --chown=10001:10001 app/ ./app/
 #17 DONE 0.0s
@@ -100,11 +65,10 @@
 #18 DONE 0.0s
 
 #19 exporting to image
-#19 exporting layers
-#19 exporting layers 0.5s done
-#19 writing image sha256:07bddcee646c80967407ba95be1fc4e59004252bc158bc7875891a1031c71888 done
-#19 naming to docker.io/library/devops-task:1.0.0 0.0s done
-#19 DONE 0.5s
+#19 exporting layers 0.0s done
+#19 writing image sha256:f7a4bf1cbe7a7c330be461b6f49e47cf35d935cabb6082ce1b90e45643100572 done
+#19 naming to docker.io/library/devops-task:1.0.0 done
+#19 DONE 0.0s
 #0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
@@ -112,7 +76,7 @@
 #1 DONE 0.0s
 
 #2 resolve image config for docker-image://docker.io/docker/dockerfile:1.7
-#2 DONE 0.3s
+#2 DONE 0.4s
 
 #3 docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 #3 CACHED
@@ -121,36 +85,36 @@
 #4 DONE 0.4s
 
 #5 [internal] load .dockerignore
-#5 transferring context: 282B done
+#5 transferring context: 282B 0.0s done
 #5 DONE 0.0s
 
-#6 [builder 1/5] FROM docker.io/library/python:3.12.11-alpine3.22@sha256:efcdfa6a6b2fd2afb9c7dfa9a5b288a6f68338b5cfdebe6b637d986067d85757
+#6 [stage-1 1/6] FROM docker.io/library/python:3.12.11-alpine3.22@sha256:efcdfa6a6b2fd2afb9c7dfa9a5b288a6f68338b5cfdebe6b637d986067d85757
 #6 DONE 0.0s
 
 #7 [internal] load build context
-#7 transferring context: 235B 0.0s done
-#7 DONE 0.0s
+#7 transferring context: 510B 0.0s done
+#7 DONE 0.1s
 
-#8 [builder 2/5] WORKDIR /build
+#8 [builder 5/5] RUN pip install --no-cache-dir -r requirements.txt
 #8 CACHED
 
 #9 [builder 3/5] RUN python -m venv /opt/venv
 #9 CACHED
 
-#10 [builder 4/5] COPY requirements.txt .
+#10 [stage-1 3/6] COPY --from=builder /opt/venv /opt/venv
 #10 CACHED
 
-#11 [builder 5/5] RUN pip install --no-cache-dir -r requirements.txt
+#11 [stage-1 2/6] RUN addgroup -g 10001 -S app && adduser -S -u 10001 -G app -h /app -s /sbin/nologin app
 #11 CACHED
 
-#12 [stage-1 2/6] RUN addgroup -g 10001 -S app && adduser -S -u 10001 -G app -h /app -s /sbin/nologin app
+#12 [builder 2/5] WORKDIR /build
 #12 CACHED
 
-#13 [stage-1 3/6] COPY --from=builder /opt/venv /opt/venv
-#13 DONE 0.3s
+#13 [builder 4/5] COPY requirements.txt .
+#13 CACHED
 
 #14 [stage-1 4/6] WORKDIR /app
-#14 DONE 0.0s
+#14 CACHED
 
 #15 [stage-1 5/6] COPY --chown=10001:10001 app/ ./app/
 #15 DONE 0.0s
@@ -159,16 +123,15 @@
 #16 DONE 0.0s
 
 #17 exporting to image
-#17 exporting layers
-#17 exporting layers 0.6s done
-#17 writing image sha256:d1744d34d3614002706c1a5e82d0d3e686f5269d7e1945c3963e45c65cc5341f done
+#17 exporting layers 0.0s done
+#17 writing image sha256:6a3374c64f27a1b1964ab7ef54b934ee5cb9640f51bf0c5485ae9a354de61980 done
 #17 naming to docker.io/library/devops-task:1.1.0 done
-#17 DONE 0.6s
-Image: "devops-task:1.0.0" with ID "sha256:07bddcee646c80967407ba95be1fc4e59004252bc158bc7875891a1031c71888" not yet present on node "devops-task-control-plane", loading...
-Image: "devops-task:1.1.0" with ID "sha256:d1744d34d3614002706c1a5e82d0d3e686f5269d7e1945c3963e45c65cc5341f" not yet present on node "devops-task-control-plane", loading...
+#17 DONE 0.0s
+Image: "devops-task:1.0.0" with ID "sha256:f7a4bf1cbe7a7c330be461b6f49e47cf35d935cabb6082ce1b90e45643100572" not yet present on node "devops-task-control-plane", loading...
+Image: "devops-task:1.1.0" with ID "sha256:6a3374c64f27a1b1964ab7ef54b934ee5cb9640f51bf0c5485ae9a354de61980" not yet present on node "devops-task-control-plane", loading...
 ### create the app secret out-of-band (random value, never committed)
 namespace/devops-task configured
-secret/app-secret created
+secret/app-secret configured
 ### apply manifests
 namespace/devops-task configured
 configmap/app-config unchanged
@@ -178,18 +141,18 @@ poddisruptionbudget.policy/app configured
 horizontalpodautoscaler.autoscaling/app unchanged
 ingress.networking.k8s.io/app unchanged
 deployment "app" successfully rolled out
-NAME                       READY   STATUS    RESTARTS      AGE     IP           NODE                        NOMINATED NODE   READINESS GATES
-pod/app-77b984d5fb-66jpl   1/1     Running   1 (50m ago)   5h57m   10.244.0.8   devops-task-control-plane   <none>           <none>
-pod/app-77b984d5fb-b5l76   1/1     Running   1 (50m ago)   5h56m   10.244.0.4   devops-task-control-plane   <none>           <none>
+NAME                       READY   STATUS    RESTARTS      AGE   IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/app-77b984d5fb-wccjf   1/1     Running   2 (10m ago)   25h   10.244.0.3   devops-task-control-plane   <none>           <none>
+pod/app-77b984d5fb-xsstf   1/1     Running   2 (10m ago)   25h   10.244.0.2   devops-task-control-plane   <none>           <none>
 
-NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE     SELECTOR
-service/app   ClusterIP   10.96.154.161   <none>        80/TCP    5h58m   app.kubernetes.io/name=app
+NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/app   ClusterIP   10.96.154.161   <none>        80/TCP    31h   app.kubernetes.io/name=app
 
 NAME                            CLASS   HOSTS   ADDRESS     PORTS   AGE
-ingress.networking.k8s.io/app   nginx   *       localhost   80      5h58m
+ingress.networking.k8s.io/app   nginx   *       localhost   80      31h
 
 NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/app   Deployment/app   cpu: 4%/70%   2         5         2          5h58m
+horizontalpodautoscaler.autoscaling/app   Deployment/app   cpu: 4%/70%   2         5         2          31h
 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
 ### start constant traffic (10 req/s) during the update
 ### rolling update to 1.1.0
@@ -204,8 +167,8 @@ deployment "app" successfully rolled out
 {"message":"Hello from DevOps Task!","status":"running","version":"1.1.0"}
 deployment.apps/app 
 REVISION  CHANGE-CAUSE
-3         <none>
-4         <none>
+5         <none>
+6         <none>
 
 ### rollback
 + kubectl rollout undo deployment/app
@@ -218,4 +181,4 @@ Waiting for deployment "app" rollout to finish: 1 old replicas are pending termi
 deployment "app" successfully rolled out
 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
 ### HTTP status codes observed during update + rollback (expect only 200)
-    727 200
+    385 200
